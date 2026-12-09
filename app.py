@@ -44,6 +44,7 @@ section[data-testid="stSidebar"] {
 
 /* Top Navbar */
 .navbar {
+    margin-top: 1.5rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -140,7 +141,7 @@ with st.sidebar:
 st.markdown("""
 <div class="navbar">
     <div class="brand">⚡ StudyForge AI</div>
-    <div class="badge">Powered by Gemini 3.5 Flash-Lite</div>
+    <div class="badge">Powered by Gemini Flash-Lite</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -181,7 +182,7 @@ with left_col:
 
     if generate_btn:
         if not api_key:
-            st.error("Please add your Gemini API key in the sidebar.")
+            st.error("API key not configured in Streamlit Secrets.")
         elif not notes_text.strip():
             st.warning("Upload a PDF, paste a YouTube link, or enter notes first.")
         else:
@@ -202,7 +203,15 @@ with left_col:
                     Material:
                     {notes_text[:25000]}
                     """
-                    res = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
+                    res = None
+                    for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]:
+                        try:
+                            res = client.models.generate_content(model=model_name, contents=prompt)
+                            break
+                        except Exception as model_err:
+                            if "503" in str(model_err) and model_name != "gemini-2.5-flash":
+                                continue
+                            raise model_err
                     clean_json = res.text.strip().removeprefix("```json").removesuffix("```").strip()
                     st.session_state["questions"] = json.loads(clean_json)
             except Exception as e:
