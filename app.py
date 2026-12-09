@@ -129,20 +129,10 @@ def extract_youtube_text(url):
 
 # --- SIDEBAR ---
 with st.sidebar:
-    st.markdown("### 🔐 API Configuration")
-    # Uses Streamlit Secrets automatically if deployed publicly, or lets visitors paste their own key
-    try:
-       default_key = st.secrets["GEMINI_API_KEY"]
-    except Exception:
-       default_key = ""
-    api_key = st.text_input("Gemini API Key", value=default_key, type="password", placeholder="Paste key...")
-    st.caption("Get a free key at [Google AI Studio](https://aistudio.google.com/apikey)")
-
-    st.divider()
+    api_key = st.secrets.get("GEMINI_API_KEY", "")
     st.markdown("### 🎛️ Quiz Parameters")
     num_questions = st.slider("Questions", 1, 10, 4)
     difficulty = st.select_slider("Difficulty", options=["Easy", "Medium", "Hard"], value="Medium")
-
     st.divider()
     st.markdown("**Supported Formats:**\n- 📄 PDF & TXT Documents\n- 🎥 YouTube Video Lectures\n- 📝 Raw Study Notes")
 
